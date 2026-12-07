@@ -207,3 +207,8 @@ uint8_t UART_Receive_String(USART_TypeDef *uartx, char msg[], uint16_t size) {
 	return 0U;
 
 }
+
+int __io_putchar(int ch) {
+	UART_Transsmit(USART2, (char *) &ch);
+	return ch;
+}

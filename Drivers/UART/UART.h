@@ -32,4 +32,6 @@ uint8_t UART_Receive(USART_TypeDef *uartx, char *data);
 
 uint8_t UART_Receive_String(USART_TypeDef *uartx, char msg[], uint16_t size);
 
+int __io_putchar(int ch);
+
 #endif /* INC_UART_H_ */
