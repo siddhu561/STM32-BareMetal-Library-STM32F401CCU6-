@@ -26,10 +26,13 @@
 
 #define GPIO_IN         0U
 #define GPIO_OUT        1U
+#define GPIO_AF         2U
+#define GPIO_AN         3U
 
 /* Function Prototypes ------------------------------------------------------*/
 
 uint8_t GPIO_Init(GPIO_TypeDef *port, uint8_t pin, uint8_t mode);
+uint8_t GPIO_SetAF(GPIO_TypeDef *port, uint8_t pin, uint8_t af);
 uint8_t GPIO_Write(GPIO_TypeDef *port, uint8_t pin, uint8_t state);
 uint8_t GPIO_Read(GPIO_TypeDef *port, uint8_t pin);
 uint8_t GPIO_Toggle(GPIO_TypeDef *port, uint8_t pin);
