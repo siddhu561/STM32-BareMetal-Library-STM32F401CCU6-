@@ -22,18 +22,17 @@
 /* Function Definitions -----------------------------------------------------*/
 
 /**
- * @brief  Initialize a GPIO pin mode and alternate function (if GPIO_AF).
+ * @brief  Initialize a GPIO pin mode.
  *
  * @param  port: GPIO port (GPIOA, GPIOB, GPIOC, GPIOD, GPIOE, GPIOH).
  * @param  pin:  GPIO pin number (0-15).
  * @param  mode: Pin mode (GPIO_IN, GPIO_OUT, GPIO_AF, GPIO_AN).
- * @param  af:   Alternate function number (0-15); used when mode == GPIO_AF.
  *
  * @retval 0U: Initialization successful.
- * @retval 1U: Invalid port, pin, mode, or af.
+ * @retval 1U: Invalid port, pin, or mode.
  */
 uint8_t GPIO_Init(GPIO_TypeDef *port, uint8_t pin, uint8_t mode) {
-	if ((port == NULL) || (pin > 15U) || (mode > GPIO_AN) )
+	if ((port == NULL) || (pin > 15U) || (mode > GPIO_AN))
 		return 1U;
 
 	if (port == GPIOA)
@@ -53,7 +52,6 @@ uint8_t GPIO_Init(GPIO_TypeDef *port, uint8_t pin, uint8_t mode) {
 
 	port->MODER &= ~(3U << (pin * 2U));
 	port->MODER |= ((uint32_t) mode << (pin * 2U));
-
 
 	return 0U;
 }
@@ -140,7 +138,16 @@ uint8_t GPIO_Blink(GPIO_TypeDef *port, uint8_t pin, uint8_t delay,
 	return 0U;
 }
 
-/* Select alternate function (AF0..AF15) for a pin (0..15) */
+/**
+ * @brief  Select alternate function (AF0..AF15) for a GPIO pin.
+ *
+ * @param  port: GPIO port (GPIOA, GPIOB, GPIOC, etc.).
+ * @param  pin:  GPIO pin number (0-15).
+ * @param  af:   Alternate function number (0-15).
+ *
+ * @retval 0U: Alternate function set successfully.
+ * @retval 1U: Invalid port, pin, or af.
+ */
 uint8_t GPIO_SetAF(GPIO_TypeDef *port, uint8_t pin, uint8_t af) {
 	if ((port == NULL) || (pin > 15U) || (af > 15U)) {
 		return 1U;
@@ -148,12 +155,52 @@ uint8_t GPIO_SetAF(GPIO_TypeDef *port, uint8_t pin, uint8_t af) {
 
 	if (pin < 8U) {
 		port->AFR[0] &= ~(0xFU << (pin * 4U));
-		port->AFR[0] |=  ((uint32_t) af << (pin * 4U));
+		port->AFR[0] |= ((uint32_t) af << (pin * 4U));
 	} else {
 		uint8_t shift = (uint8_t) ((pin - 8U) * 4U);
 		port->AFR[1] &= ~(0xFU << shift);
-		port->AFR[1] |=  ((uint32_t) af << shift);
+		port->AFR[1] |= ((uint32_t) af << shift);
 	}
+
+	return 0U;
+}
+
+/**
+ * @brief  Configure a GPIO pin as open-drain in OTYPER.
+ *
+ * @param  port: GPIO port (GPIOA, GPIOB, GPIOC, etc.).
+ * @param  pin:  GPIO pin number (0-15).
+ *
+ * @retval 0U: Open-drain configured successfully.
+ * @retval 1U: Invalid port or pin.
+ */
+uint8_t GPIO_Set_OD(GPIO_TypeDef *port, uint8_t pin) {
+	if ((port == NULL) || (pin > 15U)) {
+		return 1U;
+	}
+
+	port->OTYPER |= (1U << pin);
+
+	return 0U;
+}
+
+/**
+ * @brief  Configure pull-up or pull-down resistor for a GPIO pin in PUPDR.
+ *
+ * @param  port:  GPIO port (GPIOA, GPIOB, GPIOC, etc.).
+ * @param  pin:   GPIO pin number (0-15).
+ * @param  state: Resistor option (PU or PD).
+ *
+ * @retval 0U: Pull configuration updated successfully.
+ * @retval 1U: Invalid port, pin, or state.
+ */
+uint8_t GPIO_Set_PUPD(GPIO_TypeDef *port, uint8_t pin, uint8_t state) {
+	if ((port == NULL) || (pin > 15U) || ((state != PU) && (state != PD))) {
+		return 1U;
+	}
+
+	port->PUPDR &= ~(3U << (pin * 2U));
+	port->PUPDR |= ((uint32_t) state << (pin * 2U));
 
 	return 0U;
 }
