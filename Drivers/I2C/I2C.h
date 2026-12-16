@@ -36,6 +36,7 @@
 #define DRV_I2C_SR1_BTF         (1U << 2)
 #define DRV_I2C_SR1_RXNE        (1U << 6)
 #define DRV_I2C_SR1_TXE         (1U << 7)
+#define DRV_I2C_SR1_AF          (1U << 10)
 
 /* Driver I2C SR2 bit masks */
 #define DRV_I2C_SR2_BUSY        (1U << 1)
@@ -53,5 +54,6 @@ void I2C_Burst_Read(I2C_TypeDef *I2Cx, uint8_t M_Adr, uint8_t S_Adr,
 		uint8_t *data, uint32_t n);
 void I2C_Burst_Write(I2C_TypeDef *I2Cx, uint8_t M_Adr, uint8_t S_Adr,
 		uint8_t *data, uint32_t n);
+uint8_t I2C_Scan(I2C_TypeDef *I2Cx, uint8_t *found_addrs, uint8_t max_addrs);
 
 #endif /* INC_I2C_H_ */

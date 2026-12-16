@@ -219,3 +219,46 @@ void I2C_Burst_Write(I2C_TypeDef *I2Cx, uint8_t M_Adr, uint8_t S_Adr,
 	}
 	I2Cx->CR1 |= DRV_I2C_CR1_STOP;
 }
+
+/**
+ * @brief  Scan 7-bit I2C addresses (0x08..0x77) and store responding addresses.
+ *
+ * @param  I2Cx:        Pointer to I2C peripheral (I2C1, I2C2, or I2C3).
+ * @param  found_addrs: Buffer to store found 7-bit addresses.
+ * @param  max_addrs:   Size of found_addrs buffer.
+ *
+ * @retval Number of responding addresses found.
+ */
+uint8_t I2C_Scan(I2C_TypeDef *I2Cx, uint8_t *found_addrs, uint8_t max_addrs) {
+	volatile uint32_t dummy = 0U;
+	uint8_t count = 0U;
+
+	if ((I2Cx == NULL) || (found_addrs == NULL) || (max_addrs == 0U)) {
+		return 0U;
+	}
+
+	for (uint8_t addr = 0x08U; addr <= 0x77U && count < max_addrs; addr++) {
+		I2Cx->CR1 |= DRV_I2C_CR1_START;
+		while (!(I2Cx->SR1 & DRV_I2C_SR1_SB)) {
+		}
+
+		I2Cx->DR = (uint8_t) (addr << 1);
+		while (!(I2Cx->SR1 & (DRV_I2C_SR1_ADDR | DRV_I2C_SR1_AF))) {
+		}
+
+		if (I2Cx->SR1 & DRV_I2C_SR1_ADDR) {
+			dummy = I2Cx->SR1;
+			dummy = I2Cx->SR2;
+			(void) dummy;
+			found_addrs[count++] = addr;
+		} else {
+			I2Cx->SR1 &= ~DRV_I2C_SR1_AF;
+		}
+
+		I2Cx->CR1 |= DRV_I2C_CR1_STOP;
+		while (I2Cx->SR2 & DRV_I2C_SR2_BUSY) {
+		}
+	}
+
+	return count;
+}
