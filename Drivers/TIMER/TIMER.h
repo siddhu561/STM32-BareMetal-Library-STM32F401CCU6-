@@ -3,7 +3,7 @@
  * @file    TIMER.h
  * @brief   General-purpose timer driver function declarations and definitions.
  *
- * @date    Dec 8, 2026
+ * @date    Dec 16, 2026
  * @author  Siddhu
  ******************************************************************************
  */
@@ -37,9 +37,13 @@
 #define TIMx_ENABLE         (1U << 0)
 #define TIMx_CMP_FLAG       (1U << 0)
 
-#define R_E 				1
-#define F_E					0
-#define B_E					2
+/* Capture/Compare Channel 1 status flag (SR bit 1) */
+#define TIMx_CC1IF_FLAG     (1U << 1)
+
+/* Input capture edge selection options */
+#define F_E                 0U
+#define R_E                 1U
+#define B_E                 2U
 
 /* Function Prototypes ------------------------------------------------------*/
 
@@ -50,8 +54,9 @@ uint8_t GP_TIMER_Cmpt_Flag(TIM_TypeDef *TIMx);
 uint8_t GP_TIMER_Clear_Cmpt_Flag(TIM_TypeDef *TIMx);
 
 uint8_t TIMER_Output_Compare_Init(TIM_TypeDef *TIMx, uint8_t channel,
-		uint32_t CCR);
-uint8_t TIMER_Input_Cpature_Init(TIM_TypeDef *TIMx, uint8_t channel, uint8_t EG);
-static uint8_t TIMER_Read_Period(TIM_TypeDef *TIMx, volatile uint32_t *period);
+                                  uint32_t CCR);
+uint8_t TIMER_Input_Cpature_Init(TIM_TypeDef *TIMx, uint8_t channel,
+                                 uint8_t EG);
+uint8_t TIMER_Read_Period(TIM_TypeDef *TIMx, volatile uint32_t *period);
 
 #endif /* INC_TIMER_H_ */
