@@ -1,8 +1,8 @@
 /*
  *  MPU6050.h
  *
- *  Brief: Register definitions, bit masks, data types, and function prototypes
- *         for the MPU-6050 / MPU-6500 driver over STM32 I2C3 (PA8 = SCL, PB4 = SDA).
+ *  Brief: Register definitions, data types, and function prototypes
+ *         for the MPU-6050 driver over I2C3 (PA8 = SCL, PB4 = SDA).
  *
  *  Created on: Dec 16, 2026
  *      Author: Siddhu
@@ -19,11 +19,13 @@
 /* Device address and registers */
 #define MPU6050_SLAVE_ADDR_7B       ( 0x68U )
 #define MPU6050_ADDRESS             ( MPU6050_SLAVE_ADDR_7B << 1 )
+
 #define WHO_AM_I                    ( 0x75U )
 #define PWR_MGMT_1                  ( 0x6BU )
 #define GYRO_CONFIG                 ( 0x1BU )
 #define ACCEL_CONFIG                ( 0x1CU )
-#define ACCEL_SENS_2G  				( 16384.0f )
+
+#define ACCEL_SENS_2G               ( 16384.0f )
 
 /* Accelerometer registers */
 #define MPU_REG_ACCEL_XOUT_H        ( 0x3BU )
@@ -64,50 +66,53 @@
 #define GPIOB_PUPDR_PU4             ( 1U << 8 )
 
 /* I2C3 control bits */
-#define I2C3_CR1_EN                  ( 1U << 0 )
-#define I2C3_CR1_STOP                ( 1U << 9 )
-#define I2C3_CR1_ACK                 ( 1U << 10 )
-#define I2C3_CR1_START               ( 1U << 8 )
+#define I2C3_CR1_EN                 ( 1U << 0 )
+#define I2C3_CR1_START              ( 1U << 8 )
+#define I2C3_CR1_STOP               ( 1U << 9 )
+#define I2C3_CR1_ACK                ( 1U << 10 )
 
-#define I2C3_CR2_FREQ_MASK           ( 0x3FU )
-#define I2C3_PERIF_FREQ_MHZ          ( 16U )
-#define I2C3_SCL_TIMING              ( 80U )
-#define I2C3_MAX_TRISE_TIM           ( 17U )
+#define I2C3_CR2_FREQ_MASK          ( 0x3FU )
+#define I2C3_PERIF_FREQ_MHZ         ( 16U )
+#define I2C3_SCL_TIMING             ( 80U )
+#define I2C3_MAX_TRISE_TIM          ( 17U )
 
 /* I2C3 status bits */
-#define I2C3_SR1_SB                  ( 1U << 0 )
-#define I2C3_SR1_ADDR                ( 1U << 1 )
-#define I2C3_SR1_BTF                 ( 1U << 2 )
-#define I2C3_SR1_RXNE                ( 1U << 6 )
-#define I2C3_SR1_TXE                 ( 1U << 7 )
+#define I2C3_SR1_SB                 ( 1U << 0 )
+#define I2C3_SR1_ADDR               ( 1U << 1 )
+#define I2C3_SR1_BTF                ( 1U << 2 )
+#define I2C3_SR1_RXNE               ( 1U << 6 )
+#define I2C3_SR1_TXE                ( 1U << 7 )
+#define I2C3_SR2_BUSY               ( 1U << 1 )
 
-#define I2C3_SR2_BUSY                ( 1U << 1 )
-
-#define RAD_TO_DEG  ( 57.2957795f )
+#define RAD_TO_DEG                  ( 57.2957795f )
+#define GYRO_SENS_250DPS    		( 131.0f )
 
 typedef struct {
-	uint16_t x;
-	uint16_t y;
-	uint16_t z;
+    int16_t x;
+    int16_t y;
+    int16_t z;
 } MPU_Raw;
 
-typedef struct{
-	float Roll;
-	float Pitch;
-}MPU_OUT;
+typedef struct {
+    float Roll;
+    float Pitch;
+} MPU_OUT;
 
+
+
+
+MPU_OUT MPU_Angle_Gyro(float dt);
 
 void MPU_Write(uint8_t mem_addr, uint8_t value);
 void MPU_Init(void);
 uint8_t MPU_Read(uint8_t mem_addr);
+
 MPU_Raw MPU_Accel_Read(void);
-MPU_Raw MPU_Temp_Read(void);
+int16_t MPU_Temp_Read(void);
 MPU_Raw MPU_Gyro_Read(void);
 
-
-float rad_to_deg( float rad );
-
-MPU_OUT MPU_Angle_Accel();
-
+float rad_to_deg(float rad);
+MPU_OUT MPU_Angle_Accel(void);
+void MPU_Gyro_Calibrate(void);
 
 #endif /* INC_MPU6050_H_ */
